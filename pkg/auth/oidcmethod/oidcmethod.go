@@ -30,6 +30,9 @@ var provider *oidc.Provider
 
 var oauthConfigs = make(map[string]*oauth2.Config)
 var jwtKey []byte
+
+// userJwtSigningMethod is the only algorithm used to sign and accepted to verify the user-info JWT.
+var userJwtSigningMethod = jwt.SigningMethodHS256
 var ErrNoIDFound = errors.New("no id token found")
 
 type OIDC struct {
@@ -86,7 +89,7 @@ func userFromToken(ctx context.Context, auth string) (*rbac.UserInfo, error) {
 	user := &rbac.UserInfo{}
 	token, err := jwt.ParseWithClaims(auth, user, func(t *jwt.Token) (interface{}, error) {
 		return jwtKey, nil
-	})
+	}, jwt.WithValidMethods([]string{userJwtSigningMethod.Alg()}))
 	if err != nil {
 		log.SWithContext(ctx).Errorf("authorization code/cookie invalid")
 		return nil, err
