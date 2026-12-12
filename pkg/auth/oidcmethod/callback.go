@@ -133,7 +133,7 @@ func setUserCookie(ctx context.Context, user rbac.UserInfo, w http.ResponseWrite
 func userJwt(ctx context.Context, user *rbac.UserInfo) (string, error) {
 
 	// sign userinfo JWT
-	jwtToken := jwt.NewWithClaims(jwt.SigningMethodHS256, user)
+	jwtToken := jwt.NewWithClaims(userJwtSigningMethod, user)
 	jwt, err := jwtToken.SignedString(jwtKey)
 	if err != nil {
 		msg := "Failed to sign jwt"
